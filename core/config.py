@@ -27,19 +27,27 @@ HINTS = {
 # Oyuncunun toplam hakkı
 MAX_LIVES = 3
 
+# --- HASSASİYET AYARLARI (GÜNCELLENDİ: DAHA HIZLI TEPKİ) ---
+
 # Görüntü İşleme Hassasiyeti (Piksel Sayısı)
-# Bu değerden fazla ise "Doğru Renk" kabul edilir
-DETECT_THRESHOLD = 7000   
+# Bu değerden fazla ise "Doğru Renk" kabul edilir.
+# ESKİ: 7000 -> YENİ: 4500 (Daha küçük renk alanlarını da hemen yakalar)
+DETECT_THRESHOLD = 4500    
 
-# Bu değerden fazla başka bir renk varsa "Yanlış Renk" uyarısı verilir
-# NOT: Mavi/Turuncu karışıklığını önlemek için bu değeri 10.000'den 15.000'e yükselttik.
-# Artık kameraya rengi daha büyük ve net göstermeleri gerekecek.
-WRONG_THRESHOLD = 15000   
+# Bu değerden fazla başka bir renk varsa "Yanlış Renk" uyarısı verilir.
+# Mavi/Turuncu karışıklığını önlemek için yüksek tutuyoruz.
+WRONG_THRESHOLD = 15000    
 
-# --- ZAMANLAMA AYARLARI (Milisaniye) ---
+# --- ZAMANLAMA AYARLARI (Orta Seviye) ---
 
-# Doğru bilince bir sonraki soruya geçmeden önceki bekleme süresi (4 saniye)
-WAIT_TIME_CORRECT = 4000  
+# Doğru bilince sevinme ve sonucu görme süresi 
+# (2 saniye çok hızlı gelmiş olabilir, 3 saniye idealdir)
+WAIT_TIME_CORRECT = 3000  
 
-# Yanlış bilince tekrar denemeden önceki bekleme süresi (10 saniye)
-WAIT_TIME_WRONG = 10000
+# Yanlış bilince uyarıyı okuma ve hazırlanma süresi
+# (3 saniye çok kısa olabilir, 5 saniye nefes aldırır)
+WAIT_TIME_WRONG = 5000
+
+# Soru biter bitmez hemen başlamasın, 1 saniye de çocuk hazırlansın
+# (3.5 saniyeden 4.5 saniyeye çektik)
+QUESTION_DELAY = 4500

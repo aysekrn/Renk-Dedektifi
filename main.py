@@ -8,7 +8,8 @@ from core.detector import ColorDetector
 from core.voice_engine import VoiceEngine
 from core.game_manager import GameManager
 from core.camera import Camera
-from core.config import DETECT_THRESHOLD, WRONG_THRESHOLD, WAIT_TIME_CORRECT, WAIT_TIME_WRONG
+# GÜNCELLEME: QUESTION_DELAY buraya eklendi
+from core.config import DETECT_THRESHOLD, WRONG_THRESHOLD, WAIT_TIME_CORRECT, WAIT_TIME_WRONG, QUESTION_DELAY
 from ui.widgets import GameUI
 from ui.styles import MAIN_STYLE
 
@@ -44,9 +45,11 @@ class RenkDedektifiApp(QMainWindow):
             hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
             target = self.game.get_current_target()
             
+            # Belirlenen eşik değerini (DETECT_THRESHOLD) geçerse doğru kabul et
             if self.detector.detect_color(hsv, target) > DETECT_THRESHOLD:
                 self.handle_event(self.game.handle_correct(), success=True)
             else:
+                # Yanlış renk kontrolü
                 colors = self.detector.get_detected_colors(hsv)
                 for color, count in colors.items():
                     if color != target and count > WRONG_THRESHOLD:
@@ -63,18 +66,16 @@ class RenkDedektifiApp(QMainWindow):
         self.ui.update_status(msg, is_error=not success)
         self.voice.speak(msg, priority=True)
         
-        # --- DÜZELTME BURADA YAPILDI ---
-        # Eskiden sadece 'if success:' vardı. 
-        # Artık tur kaybedilse de (round_lost) ilerleme çubuğu güncellenecek.
+        # Tur kaybedilse de (round_lost) veya doğru bilinse de ilerleme çubuğu güncellenecek.
         if success or round_lost: 
             self.ui.update_score(self.game.score, self.game.current_index + 1)
-        # -------------------------------
         
+        # Bekleme sürelerini config dosyasından alıyoruz
         if success or round_lost:
-            delay = WAIT_TIME_CORRECT
+            delay = WAIT_TIME_CORRECT  # Artık daha kısa (2 sn)
             next_func = self.next_level
         else:
-            delay = WAIT_TIME_WRONG
+            delay = WAIT_TIME_WRONG    # Artık daha kısa (3 sn)
             next_func = self.resume_game_after_wrong
 
         QTimer.singleShot(delay, next_func)
@@ -103,10 +104,13 @@ class RenkDedektifiApp(QMainWindow):
         msg = f"Bana {target} rengini gösterir misin?"
         
         self.ui.lbl_question.setText(msg)
-        self.ui.lbl_status.setText("🎧 Hazırlan...") 
+        self.ui.lbl_status.setText("🎧 Dinliyorum...") 
         self.voice.speak(msg, priority=True)
         
-        QTimer.singleShot(10000, self.resume_game)
+        # --- KRİTİK GÜNCELLEME BURADA ---
+        # Eskiden 10 saniye bekliyordu (10000). 
+        # Şimdi QUESTION_DELAY (3.5 sn) kadar bekleyip hemen algılamayı açıyor.
+        QTimer.singleShot(QUESTION_DELAY, self.resume_game)
 
     def next_level(self):
         if self.game.next_level(): 
